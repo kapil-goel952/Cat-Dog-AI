@@ -78,3 +78,12 @@ app = gr.mount_gradio_app(
     demo,
     path="/"
 )
+from fastapi import FastAPI
+
+fastapi_app = FastAPI()
+
+app = gr.mount_gradio_app(
+    fastapi_app,
+    demo,
+    path="/"
+)
