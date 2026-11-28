@@ -5,8 +5,9 @@ from io import StringIO
 from contextlib import redirect_stdout
 
 import gradio as gr
+from fastapi import FastAPI
 
-# Make the src folder available for importing predict.py
+# Make src available for imports
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR / "src"))
 
@@ -30,16 +31,15 @@ def classify_image(image_path):
         return f"Prediction failed: {error}"
 
 
+# Build the Gradio interface
 with gr.Blocks(title="Cat-Dog AI") as demo:
 
     gr.Markdown(
         """
         # 🐱 Cat-Dog AI 🐶
-
         ### AI-powered Cat vs Dog Image Classifier
 
-        Upload an image and let the model predict whether
-        it contains a cat or a dog.
+        Upload an image and let the model predict its animal.
         """
     )
 
@@ -67,14 +67,14 @@ with gr.Blocks(title="Cat-Dog AI") as demo:
     )
 
     gr.Markdown(
-        """
-        ---
-        Built with Python, PyTorch and Gradio.
-
-        Note: Predictions are estimates and may be incorrect.
-        """
+        "Built with Python, PyTorch and Gradio."
     )
 
 
-if __name__ == "__main__":
-    demo.launch(share=True)
+# Expose Gradio as a FastAPI ASGI application.
+# Vercel will load this object.
+app = gr.mount_gradio_app(
+    FastAPI(),
+    demo,
+    path="/"
+)
