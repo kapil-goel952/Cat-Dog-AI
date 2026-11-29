@@ -12,6 +12,7 @@ from model import CatDogCNN
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Model checkpoint
+BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "catdog_resnet18_best.pth"
 
 # Device
@@ -31,7 +32,6 @@ checkpoint = torch.load(
 )
 
 model = CatDogCNN(pretrained=False).to(device)
-
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
 
@@ -74,6 +74,12 @@ def predict_image(image_input):
     else:
         raise TypeError("Unsupported image input")
 
+def predict_image(image_or_path):
+    if isinstance(image_or_path, (str, Path)):
+        with Image.open(image_or_path) as source:
+            image = source.convert("RGB")
+    else:
+        image = image_or_path.convert("RGB")
 
     # Preprocess image
     image = transform(image).unsqueeze(0).to(device)
@@ -81,9 +87,7 @@ def predict_image(image_input):
 
     # Model prediction
     with torch.inference_mode():
-
         outputs = model(image)
-
         probabilities = torch.softmax(outputs, dim=1)
 
 
@@ -112,11 +116,20 @@ def predict_image(image_input):
             f"{idx_to_class[idx]}: "
             f"{probability.item() * 100:.2f}%"
         )
+    class_probabilities = {
+        idx_to_class[index]: float(probability.item())
+        for index, probability in enumerate(probabilities[0])
+    }
+
+    return {
+        "prediction": predicted_class,
+        "confidence": float(confidence.item()),
+        "probabilities": class_probabilities
+    }
 
 
 # Command-line prediction support
 if __name__ == "__main__":
-
     if len(sys.argv) < 2:
 
         print("Usage: python src/predict.py <image_path>")
@@ -132,3 +145,13 @@ if __name__ == "__main__":
 
 
     predict_image(image_path)
+    result = predict_image(image_path)
+
+    print("\n===== CAT-DOG AI PREDICTION =====")
+    print("Image:", image_path)
+    print("Prediction:", result["prediction"])
+    print(f"Confidence: {result['confidence'] * 100:.2f}%")
+
+    print("\nClass probabilities:")
+    for label, probability in result["probabilities"].items():
+        print(f"{label}: {probability * 100:.2f}%")
