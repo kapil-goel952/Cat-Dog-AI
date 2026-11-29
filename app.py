@@ -17,16 +17,16 @@ from predict import predict_image
 
 
 # Prediction function
-def classify_image(image_path):
+def classify_image(image):
 
-    if image_path is None:
+    if image is None:
         return "Please upload an image first."
 
     output = StringIO()
 
     try:
         with redirect_stdout(output):
-            predict_image(Path(image_path))
+            predict_image(image)
 
         return output.getvalue()
 
@@ -49,7 +49,7 @@ with gr.Blocks(title="Cat-Dog AI") as demo:
     with gr.Row():
 
         image_input = gr.Image(
-            type="filepath",
+            type="pil",
             label="Upload an image"
         )
 
