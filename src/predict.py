@@ -7,9 +7,7 @@ import sys
 
 from model import CatDogCNN
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
-
 MODEL_PATH = BASE_DIR / "models" / "catdog_resnet18_best.pth"
 
 device = torch.device("cpu")
@@ -24,7 +22,6 @@ checkpoint = torch.load(
 )
 
 model = CatDogCNN(pretrained=False).to(device)
-
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
 
@@ -43,41 +40,36 @@ transform = transforms.Compose([
 ])
 
 
-def predict_image(image_path):
-
-    image = Image.open(image_path).convert("RGB")
+def predict_image(image_or_path):
+    if isinstance(image_or_path, (str, Path)):
+        with Image.open(image_or_path) as source:
+            image = source.convert("RGB")
+    else:
+        image = image_or_path.convert("RGB")
 
     image = transform(image).unsqueeze(0).to(device)
 
     with torch.inference_mode():
-
         outputs = model(image)
-
         probabilities = torch.softmax(outputs, dim=1)
 
     confidence, predicted_idx = probabilities.max(dim=1)
 
     predicted_class = idx_to_class[predicted_idx.item()]
 
-    print("\n===== CAT-DOG AI PREDICTION =====")
+    class_probabilities = {
+        idx_to_class[index]: float(probability.item())
+        for index, probability in enumerate(probabilities[0])
+    }
 
-    print("Image:", image_path)
-    print("Prediction:", predicted_class)
-
-    print(f"Confidence: {confidence.item() * 100:.2f}%")
-
-    print("\nClass probabilities:")
-
-    for idx, probability in enumerate(probabilities[0]):
-
-        print(
-            f"{idx_to_class[idx]}: "
-            f"{probability.item() * 100:.2f}%"
-        )
+    return {
+        "prediction": predicted_class,
+        "confidence": float(confidence.item()),
+        "probabilities": class_probabilities
+    }
 
 
 if __name__ == "__main__":
-
     if len(sys.argv) < 2:
         print("Usage: python src/predict.py <image_path>")
         sys.exit(1)
@@ -88,4 +80,13 @@ if __name__ == "__main__":
         print("Error: Image file not found!")
         sys.exit(1)
 
-    predict_image(image_path)
+    result = predict_image(image_path)
+
+    print("\n===== CAT-DOG AI PREDICTION =====")
+    print("Image:", image_path)
+    print("Prediction:", result["prediction"])
+    print(f"Confidence: {result['confidence'] * 100:.2f}%")
+
+    print("\nClass probabilities:")
+    for label, probability in result["probabilities"].items():
+        print(f"{label}: {probability * 100:.2f}%")
