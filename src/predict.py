@@ -12,7 +12,6 @@ from model import CatDogCNN
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Model checkpoint
-BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "catdog_resnet18_best.pth"
 
 # Device
@@ -58,7 +57,7 @@ transform = transforms.Compose([
 # Prediction function
 def predict_image(image_input):
 
-    # Support image paths and PIL images
+    # Handle image paths
     if isinstance(image_input, (str, Path)):
 
         with Image.open(image_input) as source:
@@ -66,21 +65,15 @@ def predict_image(image_input):
 
         image_label = str(image_input)
 
+    # Handle uploaded PIL images
     elif isinstance(image_input, Image.Image):
 
         image = image_input.convert("RGB")
-
         image_label = "Uploaded image"
 
     else:
         raise TypeError("Unsupported image input")
 
-def predict_image(image_or_path):
-    if isinstance(image_or_path, (str, Path)):
-        with Image.open(image_or_path) as source:
-            image = source.convert("RGB")
-    else:
-        image = image_or_path.convert("RGB")
 
     # Preprocess image
     image = transform(image).unsqueeze(0).to(device)
@@ -88,6 +81,7 @@ def predict_image(image_or_path):
 
     # Run model prediction
     with torch.inference_mode():
+
         outputs = model(image)
         probabilities = torch.softmax(outputs, dim=1)
 
@@ -123,16 +117,6 @@ def predict_image(image_or_path):
         print(
             f"{label}: {probability * 100:.2f}%"
         )
-    class_probabilities = {
-        idx_to_class[index]: float(probability.item())
-        for index, probability in enumerate(probabilities[0])
-    }
-
-    return {
-        "prediction": predicted_class,
-        "confidence": float(confidence.item()),
-        "probabilities": class_probabilities
-    }
 
 
     return {
@@ -144,6 +128,7 @@ def predict_image(image_or_path):
 
 # Command-line prediction support
 if __name__ == "__main__":
+
     if len(sys.argv) < 2:
 
         print("Usage: python src/predict.py <image_path>")
@@ -157,13 +142,3 @@ if __name__ == "__main__":
         sys.exit(1)
 
     predict_image(image_path)
-    result = predict_image(image_path)
-
-    print("\n===== CAT-DOG AI PREDICTION =====")
-    print("Image:", image_path)
-    print("Prediction:", result["prediction"])
-    print(f"Confidence: {result['confidence'] * 100:.2f}%")
-
-    print("\nClass probabilities:")
-    for label, probability in result["probabilities"].items():
-        print(f"{label}: {probability * 100:.2f}%")
