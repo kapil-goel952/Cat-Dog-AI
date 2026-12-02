@@ -58,7 +58,7 @@ transform = transforms.Compose([
 # Prediction function
 def predict_image(image_input):
 
-    # Support both image paths and PIL images
+    # Support image paths and PIL images
     if isinstance(image_input, (str, Path)):
 
         with Image.open(image_input) as source:
@@ -69,6 +69,7 @@ def predict_image(image_input):
     elif isinstance(image_input, Image.Image):
 
         image = image_input.convert("RGB")
+
         image_label = "Uploaded image"
 
     else:
@@ -85,7 +86,7 @@ def predict_image(image_or_path):
     image = transform(image).unsqueeze(0).to(device)
 
 
-    # Model prediction
+    # Run model prediction
     with torch.inference_mode():
         outputs = model(image)
         probabilities = torch.softmax(outputs, dim=1)
@@ -95,6 +96,13 @@ def predict_image(image_or_path):
     confidence, predicted_idx = probabilities.max(dim=1)
 
     predicted_class = idx_to_class[predicted_idx.item()]
+
+
+    # Calculate class probabilities
+    class_probabilities = {
+        idx_to_class[index]: float(probability.item())
+        for index, probability in enumerate(probabilities[0])
+    }
 
 
     # Display results
@@ -110,16 +118,22 @@ def predict_image(image_or_path):
 
     print("\nClass probabilities:")
 
-    for idx, probability in enumerate(probabilities[0]):
+    for label, probability in class_probabilities.items():
 
         print(
-            f"{idx_to_class[idx]}: "
-            f"{probability.item() * 100:.2f}%"
+            f"{label}: {probability * 100:.2f}%"
         )
     class_probabilities = {
         idx_to_class[index]: float(probability.item())
         for index, probability in enumerate(probabilities[0])
     }
+
+    return {
+        "prediction": predicted_class,
+        "confidence": float(confidence.item()),
+        "probabilities": class_probabilities
+    }
+
 
     return {
         "prediction": predicted_class,
@@ -135,14 +149,12 @@ if __name__ == "__main__":
         print("Usage: python src/predict.py <image_path>")
         sys.exit(1)
 
-
     image_path = Path(sys.argv[1])
 
     if not image_path.is_file():
 
         print("Error: Image file not found!")
         sys.exit(1)
-
 
     predict_image(image_path)
     result = predict_image(image_path)
