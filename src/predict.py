@@ -12,7 +12,6 @@ from model import CatDogCNN
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Model checkpoint
-BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "catdog_resnet18_best.pth"
 
 # Device
@@ -58,7 +57,7 @@ transform = transforms.Compose([
 # Prediction function
 def predict_image(image_input):
 
-    # Support both image paths and PIL images
+    # Handle image paths
     if isinstance(image_input, (str, Path)):
 
         with Image.open(image_input) as source:
@@ -66,6 +65,7 @@ def predict_image(image_input):
 
         image_label = str(image_input)
 
+    # Handle uploaded PIL images
     elif isinstance(image_input, Image.Image):
 
         image = image_input.convert("RGB")
@@ -74,19 +74,14 @@ def predict_image(image_input):
     else:
         raise TypeError("Unsupported image input")
 
-def predict_image(image_or_path):
-    if isinstance(image_or_path, (str, Path)):
-        with Image.open(image_or_path) as source:
-            image = source.convert("RGB")
-    else:
-        image = image_or_path.convert("RGB")
 
     # Preprocess image
     image = transform(image).unsqueeze(0).to(device)
 
 
-    # Model prediction
+    # Run model prediction
     with torch.inference_mode():
+
         outputs = model(image)
         probabilities = torch.softmax(outputs, dim=1)
 
@@ -95,6 +90,13 @@ def predict_image(image_or_path):
     confidence, predicted_idx = probabilities.max(dim=1)
 
     predicted_class = idx_to_class[predicted_idx.item()]
+
+
+    # Calculate class probabilities
+    class_probabilities = {
+        idx_to_class[index]: float(probability.item())
+        for index, probability in enumerate(probabilities[0])
+    }
 
 
     # Display results
@@ -110,16 +112,12 @@ def predict_image(image_or_path):
 
     print("\nClass probabilities:")
 
-    for idx, probability in enumerate(probabilities[0]):
+    for label, probability in class_probabilities.items():
 
         print(
-            f"{idx_to_class[idx]}: "
-            f"{probability.item() * 100:.2f}%"
+            f"{label}: {probability * 100:.2f}%"
         )
-    class_probabilities = {
-        idx_to_class[index]: float(probability.item())
-        for index, probability in enumerate(probabilities[0])
-    }
+
 
     return {
         "prediction": predicted_class,
@@ -130,11 +128,11 @@ def predict_image(image_or_path):
 
 # Command-line prediction support
 if __name__ == "__main__":
+
     if len(sys.argv) < 2:
 
         print("Usage: python src/predict.py <image_path>")
         sys.exit(1)
-
 
     image_path = Path(sys.argv[1])
 
@@ -143,15 +141,4 @@ if __name__ == "__main__":
         print("Error: Image file not found!")
         sys.exit(1)
 
-
     predict_image(image_path)
-    result = predict_image(image_path)
-
-    print("\n===== CAT-DOG AI PREDICTION =====")
-    print("Image:", image_path)
-    print("Prediction:", result["prediction"])
-    print(f"Confidence: {result['confidence'] * 100:.2f}%")
-
-    print("\nClass probabilities:")
-    for label, probability in result["probabilities"].items():
-        print(f"{label}: {probability * 100:.2f}%")
