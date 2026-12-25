@@ -1,16 +1,18 @@
 # 🐱 Cat-Dog AI 🐶
 
-A deep learning-based image classification application that uses **PyTorch and ResNet18** to identify whether an uploaded image contains a cat or a dog.
+### Deep Learning · Computer Vision · PyTorch · ResNet18
 
-The project combines a transfer-learning model, image preprocessing, a Gradio interface, and a FastAPI backend to provide predictions through a web application.
+A deep learning-based image classification application that identifies whether an uploaded image contains a **cat or a dog** using PyTorch and a transfer-learning approach with ResNet18.
+
+The project combines a trained computer vision model, image preprocessing, Gradio interface, and FastAPI backend to deliver predictions through a web application.
 
 <p align="center">
   <a href="https://cat-dog-a883tnsem-jadugar5.vercel.app/">
-    <strong>🚀 Try Cat-Dog AI Live</strong>
+    <strong>🚀 Try Live Demo</strong>
   </a>
-  &nbsp; | &nbsp;
+  &nbsp; • &nbsp;
   <a href="https://github.com/kapil-goel952/Cat-Dog-AI">
-    <strong>View Source Code</strong>
+    <strong>📂 Source Code</strong>
   </a>
 </p>
 
@@ -18,136 +20,132 @@ The project combines a transfer-learning model, image preprocessing, a Gradio in
 
 ## 🌐 Live Demo
 
-**Try the application:**  
-https://cat-dog-a883tnsem-jadugar5.vercel.app/
+**[Launch Cat-Dog AI](https://cat-dog-a883tnsem-jadugar5.vercel.app/)**
 
-Upload an image of a cat or dog and let the trained model classify it.
+Upload an image, run the classifier, and explore the model's predicted class and confidence scores.
 
 ---
 
 ## ✨ Features
 
-- **Cat vs Dog Classification** – Predicts whether an image belongs to the cat or dog class.
-- **Image Upload** – Upload images through the Gradio image component.
-- **Drag and Drop** – Drop image files directly into the upload area.
-- **Image Preview** – View the selected image before prediction.
-- **Prediction Confidence** – Displays the model's confidence for its predicted class.
-- **Class Probabilities** – Shows probability values for both cats and dogs.
-- **Pre-trained ResNet18** – Uses transfer learning instead of training an entire CNN from scratch.
-- **Web Deployment** – Application is deployed on Vercel using FastAPI and Gradio.
+- 🐱 **Binary Image Classification** – Identifies cats and dogs.
+- 📤 **Image Upload** – Upload images directly through the web interface.
+- 🖱️ **Drag & Drop** – Easily add images using drag-and-drop.
+- 🖼️ **Image Preview** – Preview the selected image before classification.
+- 🎯 **Prediction Confidence** – Displays confidence for the predicted class.
+- 📊 **Class Probabilities** – Shows probability scores for both categories.
+- 🧠 **Transfer Learning** – Uses ImageNet-pretrained ResNet18.
+- ⚡ **CPU-Based Inference** – Supports CPU execution without requiring a dedicated GPU.
+- ☁️ **Cloud Deployment** – Deployed using Vercel, FastAPI, and Gradio.
 
 ---
 
-## 🧠 Model Overview
+## 🧠 Model Architecture
 
-The project uses **ResNet18**, a convolutional neural network architecture, with transfer learning for binary image classification.
+The project uses **ResNet18**, a convolutional neural network (CNN), with transfer learning for binary image classification.
 
-Instead of training the entire network from scratch, the project uses ImageNet-pretrained weights as a starting point and adapts the classifier for two categories:
+Instead of training an entire neural network from scratch, the model starts with ImageNet-pretrained weights and adapts its classification layers to recognize two categories:
 
 - Cats
 - Dogs
 
 ### Model Configuration
 
-| Configuration | Value |
+| Parameter | Configuration |
 |---|---|
 | Architecture | ResNet18 |
 | Framework | PyTorch |
-| Input image size | 224 × 224 |
-| Input channels | RGB (3) |
-| Output classes | 2 |
-| Training device | CPU |
+| Input Resolution | 224 × 224 |
+| Input Channels | RGB (3) |
+| Output Classes | 2 |
+| Training Device | CPU |
 | Optimizer | Adam |
-| Loss function | CrossEntropyLoss |
-| Training epochs | 12 |
-| Batch size | 8 |
+| Loss Function | CrossEntropyLoss |
+| Training Epochs | 12 |
+| Batch Size | 8 |
 
-### Transfer Learning Approach
+### Transfer Learning Strategy
 
 The training process follows these steps:
 
 1. Load ResNet18 with ImageNet-pretrained weights.
 2. Freeze the initial feature-extraction layers.
-3. Unfreeze the final ResNet18 layer (`layer4`).
-4. Replace the original classification layer with a new two-class classifier.
-5. Train the final feature-extraction layer and classifier on cat and dog images.
-6. Save the checkpoint whenever validation accuracy improves.
+3. Unfreeze the final feature-extraction block (`layer4`).
+4. Replace the original classification layer with a two-class classifier.
+5. Train the final feature-extraction block and classifier.
+6. Evaluate performance using validation data.
+7. Save the checkpoint whenever validation accuracy improves.
 
-The classifier also uses dropout to help reduce overfitting.
+Dropout is also incorporated into the classifier to help reduce overfitting.
 
 ---
 
 ## ⚙️ How It Works
 
-The application follows this prediction pipeline:
+The application follows a straightforward image-classification pipeline.
 
 ```text
           User
-           |
-           v
-      Upload Image
-           |
-           v
+            |
+            v
+       Upload Image
+            |
+            v
       Gradio Interface
-           |
-           v
-     Image Preprocessing
-           |
-           v
+            |
+            v
+    Image Preprocessing
+            |
+            v
        ResNet18 Model
-           |
-           v
-     Classification
-           |
-           v
-     Prediction Output
-           |
-     +-----+-----+
-     |           |
-     v           v
-    Cat         Dog
-     |           |
-     +-----+-----+
-           |
-           v
-    Confidence and
-    Class Probabilities
-           |
-           v
-       User Interface
+            |
+            v
+       Classification
+            |
+            v
+      Softmax Function
+            |
+       +----+----+
+       |         |
+       v         v
+      Cat       Dog
+       |         |
+       +----+----+
+            |
+            v
+   Confidence & Probabilities
+            |
+            v
+      Prediction Results
 ```
 
-### Prediction Process
+### Prediction Pipeline
 
 1. The user uploads an image.
 2. The image is converted into RGB format.
 3. The image is resized to 224 × 224 pixels.
 4. The image is converted into a PyTorch tensor.
 5. ImageNet normalization is applied.
-6. The processed image is passed to ResNet18.
-7. The model produces two output scores.
-8. Softmax converts the scores into class probabilities.
-9. The predicted class and confidence are returned to the interface.
+6. The processed image is passed to the ResNet18 model.
+7. The model generates two output scores.
+8. Softmax converts these scores into class probabilities.
+9. The predicted category and confidence values are returned to the interface.
 
 ---
 
 ## 📊 Dataset
 
-The project uses the **Microsoft Cats and Dogs Image Dataset**, originally distributed through the Kaggle Cats vs Dogs image collection.
+The project uses the **Microsoft Cats and Dogs Image Dataset**, distributed through the Kaggle Cats vs Dogs image collection.
 
-Original archive:
+**Original archive:** `kagglecatsanddogs_5340.zip`
 
-`kagglecatsanddogs_5340.zip`
-
-Dataset source:
-
-https://www.microsoft.com/en-us/download/details.aspx?id=54765
+**Dataset source:** [Microsoft Cats and Dogs Dataset](https://www.microsoft.com/en-us/download/details.aspx?id=54765)
 
 ### Dataset Distribution
 
-A subset of valid images is selected for training and validation.
+The project uses a selected subset of valid images for training and validation.
 
-| Category | Training Images | Validation Images |
+| Category | Training | Validation |
 |---|---:|---:|
 | Cats | 1,000 | 500 |
 | Dogs | 1,000 | 500 |
@@ -155,9 +153,9 @@ A subset of valid images is selected for training and validation.
 
 Damaged or unreadable images are excluded during dataset preparation.
 
-The original dataset and prepared image folders are not stored in this repository.
+The original dataset and prepared image folders are not included in this repository.
 
-For detailed dataset instructions, see [DATASET.md](DATASET.md).
+For detailed instructions, see **[DATASET.md](DATASET.md)**.
 
 ---
 
@@ -169,12 +167,12 @@ For detailed dataset instructions, see [DATASET.md](DATASET.md).
 | PyTorch | Deep learning framework |
 | TorchVision | ResNet18 and image transformations |
 | Gradio | Interactive web interface |
-| FastAPI | Application backend |
+| FastAPI | Backend application |
 | Pillow (PIL) | Image processing |
 | NumPy | Numerical operations |
 | Uvicorn | ASGI application server |
 | Vercel | Cloud deployment |
-| Git & GitHub | Version control and source code hosting |
+| Git & GitHub | Version control |
 
 ---
 
@@ -209,23 +207,29 @@ Cat-Dog-AI/
 | File | Description |
 |---|---|
 | `app.py` | Creates the Gradio interface and mounts it onto FastAPI. |
-| `src/model.py` | Defines the ResNet18-based classification model. |
+| `src/model.py` | Defines the ResNet18 classification architecture. |
 | `src/train.py` | Handles model training and validation. |
-| `src/predict.py` | Loads the trained checkpoint, preprocesses images and performs predictions. |
-| `src/prepare_dataset.py` | Validates, selects and organizes dataset images. |
-| `models/catdog_resnet18_best.pth` | Stores the best trained model checkpoint. |
-| `requirements.txt` | Contains application dependencies. |
-| `requirements-dev.txt` | Includes additional development and training dependencies. |
-| `vercel.json` | Contains Vercel deployment configuration. |
-| `uv.toml` | Configures Python dependency resolution. |
+| `src/predict.py` | Loads the checkpoint, preprocesses images, and performs predictions. |
+| `src/prepare_dataset.py` | Validates and organizes dataset images. |
+| `models/catdog_resnet18_best.pth` | Stores the trained model checkpoint. |
+| `requirements.txt` | Application dependencies. |
+| `requirements-dev.txt` | Additional development and training dependencies. |
+| `vercel.json` | Vercel deployment configuration. |
+| `uv.toml` | Python dependency resolution configuration. |
 
 ---
 
 ## 🚀 Getting Started
 
-Follow these steps to run the project locally.
+Follow these instructions to run Cat-Dog AI locally.
 
-### 1. Clone the repository
+### Prerequisites
+
+- Python installed on your system.
+- Git installed.
+- Internet connection for downloading dependencies.
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/kapil-goel952/Cat-Dog-AI.git
@@ -233,33 +237,33 @@ git clone https://github.com/kapil-goel952/Cat-Dog-AI.git
 cd Cat-Dog-AI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment.
+Activate the environment:
 
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-**Windows CMD:**
+**Windows CMD**
 
 ```cmd
 .venv\Scripts\activate.bat
 ```
 
-**Linux / macOS:**
+**Linux / macOS**
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 The project uses CPU-only PyTorch packages.
 
@@ -273,7 +277,7 @@ For additional training and development dependencies:
 pip install -r requirements-dev.txt
 ```
 
-### 4. Run the web application
+### 4. Run the Application
 
 Start the FastAPI application using Uvicorn:
 
@@ -283,7 +287,9 @@ python -m uvicorn app:app --reload --port 8000
 
 Open your browser:
 
+```text
 http://127.0.0.1:8000
+```
 
 You can now upload an image and test the classifier.
 
@@ -291,15 +297,15 @@ You can now upload an image and test the classifier.
 
 ## 🏋️ Training the Model
 
-The repository includes scripts for preparing the dataset and training the model.
+The repository includes scripts for dataset preparation and model training.
 
-Training requires the original dataset, which is not included in the repository.
+**Note:** The original dataset is not included in the repository. Download it separately before starting the training process.
 
-### 1. Prepare the raw dataset
+### 1. Download and Organize the Dataset
 
 Download and extract the Microsoft Cats and Dogs dataset.
 
-Organize the extracted images as follows:
+Organize the extracted files as follows:
 
 ```text
 Cat-Dog-AI/
@@ -310,7 +316,7 @@ Cat-Dog-AI/
         └── Dog/
 ```
 
-### 2. Prepare training and validation folders
+### 2. Prepare the Dataset
 
 Run:
 
@@ -318,15 +324,15 @@ Run:
 python src/prepare_dataset.py
 ```
 
-This script:
+The preparation script:
 
 - Checks whether images can be opened.
-- Skips invalid images.
-- Selects 1,000 training images per class.
-- Selects 500 validation images per class.
-- Copies the selected images into the prepared dataset folders.
+- Skips invalid or unreadable images.
+- Selects 1,000 training images per category.
+- Selects 500 validation images per category.
+- Organizes the selected images into prepared dataset folders.
 
-The resulting structure is:
+Expected structure:
 
 ```text
 dataset/
@@ -340,7 +346,7 @@ dataset/
     └── dogs/
 ```
 
-### 3. Train the model
+### 3. Train the Model
 
 Run:
 
@@ -350,12 +356,12 @@ python src/train.py
 
 The training script:
 
-- Loads the training and validation datasets.
+- Loads training and validation datasets.
 - Applies image transformations and data augmentation.
-- Loads ImageNet-pretrained ResNet18 weights.
+- Initializes ImageNet-pretrained ResNet18.
 - Trains the final feature-extraction block and classification head.
 - Calculates training and validation loss and accuracy.
-- Saves the checkpoint when validation accuracy improves.
+- Saves the checkpoint whenever validation accuracy improves.
 
 The best checkpoint is saved as:
 
@@ -367,61 +373,66 @@ models/catdog_resnet18_best.pth
 
 ## ☁️ Deployment
 
-The application is deployed using **Vercel**.
+The application is deployed on **Vercel**.
 
-The deployment uses:
+The deployment architecture uses:
 
 - FastAPI as the application backend.
-- Gradio as the user interface.
-- PyTorch CPU dependencies for model inference.
+- Gradio as the interactive user interface.
+- PyTorch CPU dependencies for inference.
 - A saved model checkpoint for predictions.
 - Vercel's Python runtime and Large Functions support.
 
-The FastAPI application exports a top-level `app` object, which allows Vercel to recognize the Python application entry point.
+The FastAPI application exposes a top-level `app` object, allowing Vercel to recognize the Python application entry point.
 
-Live application:
-
-https://cat-dog-a883tnsem-jadugar5.vercel.app/
+**Live Deployment:** [Cat-Dog AI](https://cat-dog-a883tnsem-jadugar5.vercel.app/)
 
 ---
 
-## ⚠️ Important Notes
+## ⚠️ Important Notes & Limitations
 
-- The trained model checkpoint is required for prediction.
+- The trained model checkpoint is required for predictions.
 - The original training dataset is not included in the repository.
 - Training and inference can run on a CPU.
 - Training requires the prepared dataset folders.
-- Running the deployed application does not require downloading the training dataset.
-- The model is designed for binary cat-versus-dog classification, not general-purpose animal recognition.
-- Prediction confidence is a model probability, not a guarantee that a prediction is correct.
+- Using the deployed application does not require downloading the original training dataset.
+- The model is designed specifically for cat-versus-dog classification.
+- It is not a general-purpose animal recognition system.
+- Prediction confidence represents the model's estimated probability, not a guarantee of correctness.
 
 ---
 
-## 🤝 Development & Learning
+## 📚 Development & Learning
 
-This project was developed as a hands-on learning experience in:
+This project was developed as a hands-on learning experience in machine learning, computer vision, and Python application development.
 
-- Deep learning and computer vision.
+Key areas explored:
+
+- Deep learning fundamentals.
+- Convolutional Neural Networks (CNNs).
 - PyTorch model development.
 - Transfer learning with ResNet18.
 - Image preprocessing and classification.
-- Building Python-based web applications.
-- Connecting machine learning models to web interfaces.
+- Training and validation workflows.
+- Building web applications with Gradio and FastAPI.
+- Integrating machine learning models into web interfaces.
 - Deploying Python applications on cloud platforms.
 - Debugging dependency and deployment issues.
 
-Some parts of the implementation were developed with AI assistance. The project also involved hands-on experimentation, code modification, debugging, local testing and deployment work to understand how the different components fit together.
+Some parts of the implementation were developed with AI assistance. The project also involved hands-on experimentation, code modifications, debugging, local testing, and deployment work to understand the underlying technologies.
 
 ---
 
 ## 🔮 Future Improvements
 
-- Improve model accuracy through further experimentation.
-- Add more comprehensive model evaluation.
+Potential areas for further development:
+
+- Experiment with techniques to improve classification accuracy.
+- Introduce more comprehensive model evaluation.
 - Improve prediction result visualization.
 - Add better handling of unsupported or unrelated images.
-- Improve the user interface and user experience.
-- Add automated tests for the prediction pipeline.
+- Enhance the user interface and overall experience.
+- Implement automated tests for the prediction pipeline.
 
 ---
 
@@ -429,10 +440,15 @@ Some parts of the implementation were developed with AI assistance. The project 
 
 **Kapil Goel**
 
-GitHub: https://github.com/kapil-goel952/
-
-Project: https://github.com/kapil-goel952/Cat-Dog-AI
+- GitHub: [@kapil-goel952](https://github.com/kapil-goel952/)
+- Project Repository: [Cat-Dog-AI](https://github.com/kapil-goel952/Cat-Dog-AI)
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+<p align="center">
+  ⭐ If you find this project interesting, consider giving the repository a star!
+</p>
+
+<p align="center">
+  Built with Python, PyTorch, and curiosity. ❤️
+</p>
